@@ -4,6 +4,7 @@ import { getFiles } from "@/lib/actions/file.actions";
 import { Models } from "node-appwrite";
 import Card from "@/components/Card";
 import { getFileTypesParams } from "@/lib/utils";
+import { notFound } from "next/navigation";
 
 const Page = async ({ searchParams, params }: SearchParamProps) => {
   
@@ -12,6 +13,10 @@ const Page = async ({ searchParams, params }: SearchParamProps) => {
   const sort = ((await searchParams)?.sort as string) || "";
 
   const types = getFileTypesParams(type) as FileType[];
+
+  if (!types || types.length === 0) {
+    return notFound();
+  }
 
   const files = await getFiles({ types, searchText, sort });
 

@@ -13,7 +13,12 @@ const nextConfig: NextConfig = {
     },
   },
   images: {
+    // domains: ["fra.cloud.appwrite.io"],
     remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "fra.cloud.appwrite.io",
+      },
       {
         protocol: "https",
         hostname: "cdn.pixabay.com",

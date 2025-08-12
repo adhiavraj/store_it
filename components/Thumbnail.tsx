@@ -17,7 +17,8 @@ export const Thumbnail = ({
   imageClassName,
   className,
 }: Props) => {
-  const isImage = type === "image" && extension !== "svg";
+
+  const isImage = type?.startsWith("image") && extension !== "svg";
 
   return (
     <figure className={cn("thumbnail", className)}>

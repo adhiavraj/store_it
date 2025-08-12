@@ -46,27 +46,35 @@ export const createAccount = async ({
 }) => {
   const existingUser = await getUserByEmail(email);
 
+  if (existingUser) {
+    // Send an error flag to frontend
+    return parseStringify({
+      success: false,
+      error: "This account already exists. Please sign in instead.",
+    });
+  }
+
   const accountId = await sendEmailOTP({ email });
   if (!accountId) throw new Error("Failed to send an OTP");
 
-  if (!existingUser) {
-    const { databases } = await createAdminClient();
+  const { databases } = await createAdminClient();
 
-    await databases.createDocument(
-      appwriteConfig.databaseId,
-      appwriteConfig.usersCollectionId,
-      ID.unique(),
-      {
-        fullName,
-        email,
-        avatar: avatarPlaceholderUrl,
-        accountId,
-      },
-    );
-  }
+  await databases.createDocument(
+    appwriteConfig.databaseId,
+    appwriteConfig.usersCollectionId,
+    ID.unique(),
+    {
+      fullName,
+      email,
+      avatar: avatarPlaceholderUrl,
+      accountId,
+    }
+  );
 
-  return parseStringify({ accountId });
+  return parseStringify({ success: true, accountId });
 };
+
+
 
 export const verifySecret = async ({
   accountId,

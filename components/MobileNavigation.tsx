@@ -15,7 +15,7 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import FileUploader from "@/components/FileUploader";
-import { signOutUser } from "@/lib/actions/user.action";
+import { signOutUser } from "@/lib/actions/user.actions";
 
 interface Props {
   $id: string;
@@ -41,7 +41,7 @@ const MobileNavigation = ({
         src="/assets/icons/logo-full-brand.svg"
         alt="logo"
         width={120}
-        height={52}
+        height={40}
         className="h-auto"
       />
 

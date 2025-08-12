@@ -36,6 +36,7 @@ declare interface UpdateFileUsersProps {
   emails: string[];
   path: string;
 }
+
 declare interface DeleteFileProps {
   fileId: string;
   bucketFileId: string;
