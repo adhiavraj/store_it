@@ -27,7 +27,7 @@ import {
   deleteFile,
   renameFile,
   updateFileUsers,
-} from "@/lib/actions/file.action";
+} from "@/lib/actions/file.actions";
 import { usePathname } from "next/navigation";
 import { FileDetails, ShareInput } from "@/components/ActionsModalContent";
 
@@ -172,7 +172,7 @@ const ActionDropdown = ({ file }: { file: Models.Document }) => {
             >
               {actionItem.value === "download" ? (
                 <Link
-                  href={constructDownloadUrl(file.bucketFileId)}
+                  href={constructDownloadUrl(file.bucketField)}
                   download={file.name}
                   className="flex items-center gap-2"
                 >
