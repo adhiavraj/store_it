@@ -164,7 +164,7 @@ export const updateFileUsers = async ({
     revalidatePath(path);
     return parseStringify(updatedFile);
   } catch (error) {
-    handleError(error, "Failed to rename file");
+    handleError(error, "Failed to update file");
   }
 };
 
@@ -175,23 +175,36 @@ export const deleteFile = async ({
 }: DeleteFileProps) => {
   const { databases, storage } = await createAdminClient();
 
+  if (!fileId || !bucketFileId) {
+    console.error("Missing fileId or bucketFileId", { fileId, bucketFileId });
+    return false;
+  }
+
   try {
-    const deletedFile = await databases.deleteDocument(
+    // Delete file from storage first
+    await storage.deleteFile(appwriteConfig.bucketId, bucketFileId);
+    console.log("✅ File deleted from Appwrite Storage:", bucketFileId);
+
+    // Then delete the database document
+    await databases.deleteDocument(
       appwriteConfig.databaseId,
       appwriteConfig.filesCollectionId,
-      fileId,
+      fileId
     );
+    console.log("✅ File document deleted from Database:", fileId);
 
-    if (deletedFile) {
-      await storage.deleteFile(appwriteConfig.bucketId, bucketFileId);
-    }
-
+    // Refresh UI
     revalidatePath(path);
-    return parseStringify({ status: "success" });
+
+    return true; // success as boolean
   } catch (error) {
-    handleError(error, "Failed to rename file");
+    console.error("❌ Failed to delete file:", error);
+    return false;
   }
 };
+
+
+
 
 // ============================== TOTAL FILE SPACE USED
 export async function getTotalSpaceUsed() {

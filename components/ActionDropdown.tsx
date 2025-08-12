@@ -42,32 +42,50 @@ const ActionDropdown = ({ file }: { file: Models.Document }) => {
   const path = usePathname();
 
   const closeAllModals = () => {
-    setIsModalOpen(false);
-    setIsDropdownOpen(false);
-    setAction(null);
-    setName(file.name);
-    //   setEmails([]);
-  };
+  setIsModalOpen(false);
+  setIsDropdownOpen(false);
+  setAction(null);
+  setName(file.name);
+
+  // Defensive cleanup for shadcn ui / radix overlay bugs
+  setTimeout(() => {
+    document.body.style.pointerEvents = "auto";
+  }, 100);
+};
 
   const handleAction = async () => {
-    if (!action) return;
-    setIsLoading(true);
-    let success = false;
+  if (!action) return;
+  setIsLoading(true);
 
+  try {
     const actions = {
       rename: () =>
         renameFile({ fileId: file.$id, name, extension: file.extension, path }),
-      share: () => updateFileUsers({ fileId: file.$id, emails, path }),
+      share: () =>
+        updateFileUsers({ fileId: file.$id, emails, path }),
       delete: () =>
-        deleteFile({ fileId: file.$id, bucketFileId: file.bucketFileId, path }),
+        deleteFile({
+          fileId: file.$id,
+          bucketFileId: file.bucketField,
+          path,
+        }),
     };
 
-    success = await actions[action.value as keyof typeof actions]();
+    const result = await actions[action.value as keyof typeof actions]();
 
-    if (success) closeAllModals();
-
+    if (result?.status === "success" || result === true) {
+      // Only close modal *after* successful delete and all revalidations done
+      closeAllModals();
+    }
+  } catch (error) {
+    console.error(error);
+  } finally {
     setIsLoading(false);
-  };
+  }
+};
+
+
+
 
   const handleRemoveUser = async (email: string) => {
     const updatedEmails = emails.filter((e) => e !== email);
